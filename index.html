@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер: Оперативный Штаб</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1d;
+            --card-bg: #2d2d30;
+            --text-main: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent: #4a90e2;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --border: #444;
+            --folder-color: #f1c40f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            margin-bottom: 20px;
+            background: #333;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .case-file {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            display: none;
+            position: relative;
+        }
+
+        .case-file::before {
+            content: "МАТЕРИАЛЫ ДЕЛА";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-color);
+            padding: 0 10px;
+            color: var(--folder-color);
+            font-weight: bold;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .case-file.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .case-title {
+            color: var(--folder-color);
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .case-number {
+            background: var(--accent);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .scenario {
+            background: #222;
+            padding: 20px;
+            border-left: 3px solid var(--accent);
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .scenario-title {
+            font-weight: bold;
+            color: var(--folder-color);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .options label {
+            display: block;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: #333;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: normal;
+        }
+
+        .options label:hover {
+            background: #3a3a3d;
+            border-color: var(--accent);
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 4px;
+            font-weight: 600;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #357abd;
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .btn-download {
+            background: var(--success);
+            margin-top: 15px;
+        }
+
+        .btn-download:hover {
+            background: #27ae60;
+        }
+
+        .feedback-overlay {
+            display: none;
+            background: #222;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .feedback-overlay.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border-left: 3px solid;
+        }
+
+        .feedback-correct {
+            background: rgba(46, 204, 113, 0.1);
+            border-color: var(--success);
+            color: #2ecc71;
+        }
+
+        .feedback-wrong {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: var(--error);
+            color: #e74c3c;
+        }
+
+        .explanation {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .result-block {
+            display: none;
+        }
+
+        .summary-box {
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            border-radius: 4px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .score-big {
+            font-size: 42px;
+            font-weight: bold;
+            color: var(--folder-color);
+            margin: 10px 0;
+        }
+
+        .error-list {
+            text-align: left;
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--error);
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .error-list h4 {
+            margin: 0 0 10px 0;
+            color: var(--error);
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .error-list ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-secondary);
+        }
+
+        .error-list li {
+            margin-bottom: 5px;
+        }
+
+        .details-section {
+            background: var(--card-bg);
+            border-radius: 4px;
+            padding: 25px;
+        }
+
+        .details-section h3 {
+            color: var(--folder-color);
+            margin-top: 0;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 15px;
+        }
+
+        .detail-item {
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-item h4 {
+            color: var(--accent);
+            margin: 0 0 10px 0;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <header>
+        <h1>Оперативный Штаб</h1>
+        <div class="subtitle">Система проверки допуска к работе | Зоны F, D, T, V</div>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <form id="quizForm">
+        <!-- Дело 1 -->
+        <div class="case-file active" id="case1">
+            <div class="case-header">
+                <h2 class="case-title">Входящий контакт</h2>
+                <span class="case-number">ДЕЛО 1/5</span>
+            </div>
+            <div class="scenario">
+                <span class="scenario-title">ОБСТОЯТЕЛЬСТВА:</span>
+                Должник лично пришел в офис, хочет погашать долг через вас. Сейчас кейс находится в работе Контакт-Центра (КЦ).
+            </div>
+            
+            <div class="question-block">
+                <div class="question-text">1. Как получить кейс в свою работу?</div>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="a"> <span>Через общую очередь</span></label>
+                    <label><input type="radio" name="q1" value="b"> <span>Через индивидуальный запрос через руководителя</span></label>
+                    <label><input type="radio" name="q1" value="c"> <span>Автоматически</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">2. В какую зону переводим?</div>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="a"> <span>Зона D</span></label>
+                    <label><input type="radio" name="q2" value="b"> <span>Зона F</span></label>
+                    <label><input type="radio" name="q2" value="c"> <span>Зона V</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">3. Какая отметка нужна для закрепления?</div>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="a"> <span>X2</span></label>
+                    <label><input type="radio" name="q3" value="b"> <span>I22</span></label>
+                    <label><input type="radio" name="q3" value="c"> <span>МПБ</span></label>
+                </div>
+            </div>
+
+            <button type="button" class="btn" onclick="checkCase(1, 3)">ЗАВЕРШИТЬ ДЕЛО</button>
+            
+            <div class="feedback-overlay" id="feedback1"></div>
+            <button type="button" class="btn hidden" id="nextBtn1" onclick="nextCase(2)">ПЕРЕЙТИ К СЛЕДУЮЩЕМУ ДЕЛУ</button>
+        </div>
+
+        <!-- Дело 2 -->
+        <div class="case-file" id="case2">
+            <div class="case-header">
+                <h2 class="case-title">Судебная перспектива</h2>
+                <span class="case-number">ДЕЛО 2/5</span>
+            </div>
+            <div class="scenario">
+                <span class="scenario-title">ОБСТОЯТЕЛЬСТВА:</span>
+                Вы провели встречу, выявили активы. Судебная работа перспективна. Хотите передать кейс региональному юристу.
+            </div>
+            
+            <div class="question-block">
+                <div class="question-text">1. В какую зону переводим?</div>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="a"> <span>Зона D</span></label>
+                    <label><input type="radio" name="q4" value="b"> <span>Зона T</span></label>
+                    <label><input type="radio" name="q4" value="c"> <span>Зона S</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">2. Какая техническая отметка нужна?</div>
+                <div class="options">
+                    <label><input type="radio" name="q5" value="a"> <span>РЗС_ПИО</span></label>
+                    <label><input type="radio" name="q5" value="b"> <span>РЗС_ЮГ</span></label>
+                    <label><input type="radio" name="q5" value="c"> <span>X1</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">3. Что будет, если юрист откажет («треш-отметка»)?</div>
+                <div class="options">
+                    <label><input type="radio" name="q6" value="a"> <span>Кейс остается у юриста</span></label>
+                    <label><input type="radio" name="q6" value="b"> <span>Кейс уходит в архив</span></label>
+                    <label><input type="radio" name="q6" value="c"> <span>Вы оцениваете: передать в T или вывести (МПБ/ОТКБ) в КЦ</span></label>
+                </div>
+            </div>
+
+            <button type="button" class="btn" onclick="checkCase(2, 6)">ЗАВЕРШИТЬ ДЕЛО</button>
+            <div class="feedback-overlay" id="feedback2"></div>
+            <button type="button" class="btn hidden" id="nextBtn2" onclick="nextCase(3)">ПЕРЕЙТИ К СЛЕДУЮЩЕМУ ДЕЛУ</button>
+        </div>
+
+        <!-- Дело 3 -->
+        <div class="case-file" id="case3">
+            <div class="case-header">
+                <h2 class="case-title">Совместная работа</h2>
+                <span class="case-number">ДЕЛО 3/5</span>
+            </div>
+            <div class="scenario">
+                <span class="scenario-title">ОБСТОЯТЕЛЬСТВА:</span>
+                Исполнительное производство (ИП) окончено, кейс в работе сотрудников ПИО. Вы хотите перевести кейс в совместную зону работы.
+            </div>
+            
+            <div class="question-block">
+                <div class="question-text">1. В какую зону переводим?</div>
+                <div class="options">
+                    <label><input type="radio" name="q7" value="a"> <span>Зона F</span></label>
+                    <label><input type="radio" name="q7" value="b"> <span>Зона V</span></label>
+                    <label><input type="radio" name="q7" value="c"> <span>Зона A</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">2. Какая отметка нужна для принятия кейса из очереди?</div>
+                <div class="options">
+                    <label><input type="radio" name="q8" value="a"> <span>X1</span></label>
+                    <label><input type="radio" name="q8" value="b"> <span>X2</span></label>
+                    <label><input type="radio" name="q8" value="c"> <span>IF9</span></label>
+                </div>
+            </div>
+
+            <button type="button" class="btn" onclick="checkCase(3, 8)">ЗАВЕРШИТЬ ДЕЛО</button>
+            <div class="feedback-overlay" id="feedback3"></div>
+            <button type="button" class="btn hidden" id="nextBtn3" onclick="nextCase(4)">ПЕРЕЙТИ К СЛЕДУЮЩЕМУ ДЕЛУ</button>
+        </div>
+
+        <!-- Дело 4 -->
+        <div class="case-file" id="case4">
+            <div class="case-header">
+                <h2 class="case-title">Особые условия (СВО)</h2>
+                <span class="case-number">ДЕЛО 4/5</span>
+            </div>
+            <div class="scenario">
+                <span class="scenario-title">ОБСТОЯТЕЛЬСТВА:</span>
+                Поступила информация, что должник — участник СВО. Запрошены кредитные каникулы.
+            </div>
+            
+            <div class="question-block">
+                <div class="question-text">1. В какую зону переводим?</div>
+                <div class="options">
+                    <label><input type="radio" name="q9" value="a"> <span>Зона B</span></label>
+                    <label><input type="radio" name="q9" value="b"> <span>Зона A</span></label>
+                    <label><input type="radio" name="q9" value="c"> <span>Зона D</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">2. Что происходит с работой?</div>
+                <div class="options">
+                    <label><input type="radio" name="q10" value="a"> <span>Продолжаем в обычном режиме</span></label>
+                    <label><input type="radio" name="q10" value="b"> <span>Временно прекращаем работу</span></label>
+                    <label><input type="radio" name="q10" value="c"> <span>Сразу списываем долг</span></label>
+                </div>
+            </div>
+
+            <button type="button" class="btn" onclick="checkCase(4, 10)">ЗАВЕРШИТЬ ДЕЛО</button>
+            <div class="feedback-overlay" id="feedback4"></div>
+            <button type="button" class="btn hidden" id="nextBtn4" onclick="nextCase(5)">ПЕРЕЙТИ К СЛЕДУЮЩЕМУ ДЕЛУ</button>
+        </div>
+
+        <!-- Дело 5 -->
+        <div class="case-file" id="case5">
+            <div class="case-header">
+                <h2 class="case-title">Банкротство</h2>
+                <span class="case-number">ДЕЛО 5/5</span>
+            </div>
+            <div class="scenario">
+                <span class="scenario-title">ОБСТОЯТЕЛЬСТВА:</span>
+                Должник признан банкротом.
+            </div>
+            
+            <div class="question-block">
+                <div class="question-text">1. В какую зону переводим?</div>
+                <div class="options">
+                    <label><input type="radio" name="q11" value="a"> <span>Зона S</span></label>
+                    <label><input type="radio" name="q11" value="b"> <span>Зона F</span></label>
+                    <label><input type="radio" name="q11" value="c"> <span>Зона V</span></label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-text">2. Возможна ли параллельная работа филда и других зон?</div>
+                <div class="options">
+                    <label><input type="radio" name="q12" value="a"> <span>Нет, филд не работает в этой зоне</span></label>
+                    <label><input type="radio" name="q12" value="b"> <span>Да, возможна параллельная работа</span></label>
+                </div>
+            </div>
+
+            <button type="button" class="btn" onclick="checkCase(5, 12)">ЗАВЕРШИТЬ ДЕЛО</button>
+            <div class="feedback-overlay" id="feedback5"></div>
+            <button type="button" class="btn hidden" id="nextBtn5" onclick="showFinalResults()">ПОКАЗАТЬ ИТОГОВЫЙ ОТЧЕТ</button>
+        </div>
+    </form>
+
+    <div id="finalResults" class="result-block">
+        <div class="summary-box">
+            <h2 style="color: var(--folder-color); margin-top: 0;">ИТОГИ РАССЛЕДОВАНИЯ</h2>
+            <div class="score-big" id="finalScore">0 / 12</div>
+            <div id="finalStatus"></div>
+            
+            <div class="error-list hidden" id="errorSummary">
+                <h4>⚠ Обнаружены ошибки в вопросах:</h4>
+                <ul id="errorList"></ul>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <h3>Детальный разбор по делам</h3>
+            <div id="detailedFeedback"></div>
+        </div>
+
+        <button class="btn btn-download" onclick="downloadResults()">СКАЧАТЬ ОТЧЕТ (CSV для Excel)</button>
+    </div>
+</div>
+
+<script>
+    const correctAnswers = {
+        q1: 'b', q2: 'b', q3: 'a',
+        q4: 'a', q5: 'b', q6: 'c',
+        q7: 'b', q8: 'a',
+        q9: 'b', q10: 'b',
+        q11: 'a', q12: 'b'
+    };
+
+    const explanations = {
+        q1: 'Кейс из КЦ берется через индивидуальный запрос через руководителя макрорегиона.',
+        q2: 'Взаимодействие с должником в офисе — это зона F (Field).',
+        q3: 'Для закрепления кейса за собой в зоне F ставится отметка X2.',
+        q4: 'Судебная работа с юристами ведется в зоне D.',
+        q5: 'Для передачи юристу ставится отметка РЗС_ЮГ.',
+        q6: 'При отказе юриста филд решает: передать в T (ПИО) или вывести из работы (МПБ/ОТКБ) в КЦ.',
+        q7: 'Совместная работа с ПИО по оконченным ИП ведется в зоне V.',
+        q8: 'Для принятия кейса в зону V из очереди ставится отметка X1.',
+        q9: 'Участники СВО (каникулы/приостановка ИП) переводятся в зону A.',
+        q10: 'В зоне A работа временно прекращается.',
+        q11: 'Банкротство — это зона S.',
+        q12: 'В зонах S/K возможна параллельная работа нескольких направлений.'
+    };
+
+    const caseQuestions = {
+        1: ['q1', 'q2', 'q3'],
+        2: ['q4', 'q5', 'q6'],
+        3: ['q7', 'q8'],
+        4: ['q9', 'q10'],
+        5: ['q11', 'q12']
+    };
+
+    const questionLabels = {
+        q1: 'Получение кейса из КЦ', q2: 'Зона для офисного должника', q3: 'Отметка закрепления F',
+        q4: 'Зона для юриста', q5: 'Отметка для юриста', q6: 'Действия при отказе юриста',
+        q7: 'Зона для ПИО', q8: 'Отметка для ПИО',
+        q9: 'Зона для СВО', q10: 'Статус работы СВО',
+        q11: 'Зона для банкротства', q12: 'Параллельная работа'
+    };
+
+    let allResults = {};
+    let totalScore = 0;
+
+    function checkCase(caseNum, lastQNum) {
+        const questions = caseQuestions[caseNum];
+        let caseScore = 0;
+        let feedbackHTML = '';
+
+        questions.forEach(qName => {
+            const selected = document.querySelector(`input[name="${qName}"]:checked`);
+            const userVal = selected ? selected.value : null;
+            const correctVal = correctAnswers[qName];
+            const isCorrect = (userVal === correctVal);
+
+            if (isCorrect) {
+                caseScore++;
+                feedbackHTML += `
+                    <div class="feedback-item feedback-correct">
+                        <strong>✓ Вопрос "${questionLabels[qName]}"</strong><br>
+                        Ваш ответ верный
+                    </div>`;
+            } else {
+                const selectedLabel = selected ? selected.parentElement.querySelector('span').innerText : 'Не отвечено';
+                const correctInput = document.querySelector(`input[name="${qName}"][value="${correctVal}"]`);
+                const correctLabel = correctInput ? correctInput.parentElement.querySelector('span').innerText : correctVal;
+                
+                feedbackHTML += `
+                    <div class="feedback-item feedback-wrong">
+                        <strong>✗ Вопрос "${questionLabels[qName]}"</strong><br>
+                        Ваш ответ: ${selectedLabel}<br>
+                        Правильно: ${correctLabel}
+                        <div class="explanation">💡 ${explanations[qName]}</div>
+                    </div>`;
+            }
+
+            allResults[qName] = {
+                question: questionLabels[qName],
+                isCorrect: isCorrect,
+                explanation: explanations[qName]
+            };
+        });
+
+        const feedbackDiv = document.getElementById(`feedback${caseNum}`);
+        feedbackDiv.innerHTML = `<h4 style="color: var(--folder-color); margin-top: 0;">Результаты дела ${caseNum}: ${caseScore} из ${questions.length}</h4>` + feedbackHTML;
+        feedbackDiv.classList.add('show');
+
+        event.target.style.display = 'none';
+        document.getElementById(`nextBtn${caseNum}`).classList.remove('hidden');
+
+        const progress = (caseNum / 5) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+    }
+
+    function nextCase(nextCaseNum) {
+        document.getElementById(`case${nextCaseNum - 1}`).classList.remove('active');
+        document.getElementById(`case${nextCaseNum}`).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showFinalResults() {
+        totalScore = Object.values(allResults).filter(r => r.isCorrect).length;
+        
+        document.getElementById('quizForm').style.display = 'none';
+        document.getElementById('finalResults').style.display = 'block';
+        document.getElementById('finalScore').innerText = `${totalScore} / 12`;
+
+        const statusDiv = document.getElementById('finalStatus');
+        if (totalScore === 12) {
+            statusDiv.innerHTML = '<span style="color: var(--success); font-weight: bold; font-size: 18px;">✓ ДОПУЩЕН К РАБОТЕ</span>';
+        } else if (totalScore >= 9) {
+            statusDiv.innerHTML = '<span style="color: var(--folder-color); font-weight: bold; font-size: 18px;">⚠ ДОПУЩЕН С УСЛОВИЯМИ</span>';
+        } else {
+            statusDiv.innerHTML = '<span style="color: var(--error); font-weight: bold; font-size: 18px;">✗ ТРЕБУЕТСЯ ПОВТОРЕНИЕ</span>';
+        }
+
+        const errorKeys = Object.keys(allResults).filter(k => !allResults[k].isCorrect);
+        const errorSummaryDiv = document.getElementById('errorSummary');
+        const errorListUl = document.getElementById('errorList');
+        
+        if (errorKeys.length > 0) {
+            errorSummaryDiv.classList.remove('hidden');
+            errorKeys.forEach(k => {
+                const li = document.createElement('li');
+                let caseNum = 0;
+                let qNumInCase = 0;
+                for (let c = 1; c <= 5; c++) {
+                    const idx = caseQuestions[c].indexOf(k);
+                    if (idx !== -1) {
+                        caseNum = c;
+                        qNumInCase = idx + 1;
+                        break;
+                    }
+                }
+                li.innerText = `Дело ${caseNum}, Вопрос ${qNumInCase} (${questionLabels[k]})`;
+                errorListUl.appendChild(li);
+            });
+        }
+
+        const detailsDiv = document.getElementById('detailedFeedback');
+        let detailsHTML = '';
+        
+        for (let caseNum = 1; caseNum <= 5; caseNum++) {
+            const questions = caseQuestions[caseNum];
+            let caseHTML = `<div class="detail-item"><h4>ДЕЛО ${caseNum}</h4>`;
+            
+            questions.forEach((qName, idx) => {
+                const res = allResults[qName];
+                caseHTML += `
+                    <div style="margin: 10px 0; padding: 10px; background: ${res.isCorrect ? 'rgba(46, 204, 113, 0.1)' : 'rgba(231, 76, 60, 0.1)'}; border-radius: 4px; border-left: 3px solid ${res.isCorrect ? 'var(--success)' : 'var(--error)'}">
+                        <strong style="color: var(--text-main)">Вопрос ${idx + 1}: ${res.question}</strong><br>
+                        <span style="color: ${res.isCorrect ? 'var(--success)' : 'var(--error)'}; font-size: 14px;">
+                            ${res.isCorrect ? '✓ Верно' : '✗ Ошибка'}
+                        </span>
+                        ${!res.isCorrect ? `<br><small style="color: var(--text-secondary); display: block; margin-top: 5px;">${res.explanation}</small>` : ''}
+                    </div>
+                `;
+            });
+            
+            caseHTML += '</div>';
+            detailsHTML += caseHTML;
+        }
+        
+        detailsDiv.innerHTML = detailsHTML;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function downloadResults() {
+        const date = new Date().toLocaleString();
+        
+        // 🔧 ДОБАВЛЕН BOM-МАРКЕР ДЛЯ КОРРЕКТНОЙ КОДИРОВКИ В EXCEL
+        let csvContent = "\uFEFFДата;Дело;Вопрос;Тема;Статус;Комментарий\n";
+
+        for (let caseNum = 1; caseNum <= 5; caseNum++) {
+            const questions = caseQuestions[caseNum];
+            questions.forEach((qName, idx) => {
+                const res = allResults[qName];
+                const status = res.isCorrect ? 'ВЕРНО' : 'ОШИБКА';
+                const comment = res.isCorrect ? '' : res.explanation.replace(/;/g, ',').replace(/\n/g, ' ');
+                const qNum = idx + 1;
+                
+                csvContent += `${date};${caseNum};${qNum};${res.question};${status};${comment}\n`;
+            });
+        }
+
+        const finalStatus = totalScore === 12 ? 'ДОПУЩЕН К РАБОТЕ' : (totalScore >= 9 ? 'ДОПУЩЕН С УСЛОВИЯМИ' : 'ТРЕБУЕТСЯ ПОВТОРЕНИЕ');
+        csvContent += `\nИТОГО;Балл;${totalScore} из 12;Статус;${finalStatus}\n`;
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const anchor = document.createElement('a');
+        anchor.download = `Otchet_Sotrudnik_${Date.now()}.csv`;
+        anchor.href = window.URL.createObjectURL(blob);
+        anchor.click();
+    }
+</script>
+
+</body>
+</html>
